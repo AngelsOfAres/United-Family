@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarHeart, PartyPopper } from 'lucide-react';
+import { PartyPopper } from 'lucide-react';
 import { FAMILY, MONTH_NAMES, daysUntil, sortByUpcoming } from '@/data/family';
 import BirthdayCard from '@/components/BirthdayCard';
 import MonthWheel from '@/components/MonthWheel';
@@ -29,6 +29,11 @@ export default function App() {
         {/* ---------- Hero ---------- */}
         <header className="rise-fade flex flex-col items-center px-2 text-center">
           <span className="hairline-gold mb-4 inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.3em] text-gold-300 sm:text-xs">
+          <img
+            src="https://i.ibb.co/DPMZq1y6/aoa-logo.webp"
+            alt="Angels of Ares logo"
+            className="h-6 w-6 shrink-0 rounded-full bg-night-950 object-contain ring-1 ring-white/15"
+          />
 
           {/* Palestine Flag */}
           <svg
