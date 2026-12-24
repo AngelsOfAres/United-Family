@@ -1,0 +1,425 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: #050507;
+  color: #e8eaf0;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: 'Fraunces', serif;
+}
+
+/* ---------- 3D scene helpers ---------- */
+.scene {
+  perspective: 1400px;
+  perspective-origin: 50% 42%;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+/* ---------- Metallic text ---------- */
+.text-gold-metal {
+  background: linear-gradient(180deg, #fff3d6 0%, #f7ce68 38%, #c7942e 62%, #ffe4a3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-silver-metal {
+  background: linear-gradient(180deg, #f4f6fb 0%, #c9cdd8 40%, #7e869a 60%, #e8eaf0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Glass / metal surfaces ---------- */
+.glass {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015) 45%, rgba(255, 255, 255, 0.04));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hairline-gold {
+  border: 1px solid rgba(233, 185, 73, 0.28);
+}
+
+/* top edge highlight, like machined metal */
+.edge-light {
+  position: relative;
+}
+.edge-light::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(160deg, rgba(255, 227, 163, 0.55), rgba(255, 255, 255, 0.06) 35%, rgba(255, 255, 255, 0.02) 60%, rgba(233, 185, 73, 0.35));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ---------- Animations ---------- */
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes nebulaDrift {
+  0%, 100% { transform: translate3d(-3%, 0, 0) scale(1) rotate(-2deg); opacity: 0.6; }
+  50% { transform: translate3d(3%, 4%, 0) scale(1.18) rotate(2deg); opacity: 0.9; }
+}
+
+@keyframes nebulaFlow {
+  0%, 100% { transform: translate3d(-2%, 0, 0) rotate(-8deg) scale(1); }
+  50% { transform: translate3d(3%, 4%, 0) rotate(4deg) scale(1.12); }
+}
+
+@keyframes planetFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-4deg); }
+  50% { transform: translate3d(0, -16px, 0) rotate(2deg); }
+}
+
+@keyframes orbitDrift {
+  0%, 100% { transform: translate(-50%, -50%) rotateX(67deg) rotateZ(-18deg); }
+  50% { transform: translate(-50%, -50%) rotateX(71deg) rotateZ(-14deg); }
+}
+
+@keyframes riseFade {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 24px rgba(233, 185, 73, 0.25), 0 0 60px rgba(233, 185, 73, 0.1); }
+  50% { box-shadow: 0 0 44px rgba(233, 185, 73, 0.55), 0 0 100px rgba(233, 185, 73, 0.22); }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-130%) skewX(-18deg); }
+  100% { transform: translateX(240%) skewX(-18deg); }
+}
+
+.animate-float-y {
+  animation: floatY 6s ease-in-out infinite;
+}
+
+.animate-twinkle {
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+.animate-glow-pulse {
+  animation: glowPulse 3.2s ease-in-out infinite;
+}
+
+.rise-fade {
+  animation: riseFade 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.shimmer-sweep {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 240, 200, 0.2), transparent);
+  animation: shimmer 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ---------- Perspective space background ---------- */
+.space-background {
+  --parallax-x-far: 0px;
+  --parallax-y-far: 0px;
+  --parallax-x-mid: 0px;
+  --parallax-y-mid: 0px;
+  --parallax-x-near: 0px;
+  --parallax-y-near: 0px;
+  --camera-tilt-x: 0deg;
+  --camera-tilt-y: 0deg;
+  z-index: -1;
+  overflow: hidden;
+  perspective: 1200px;
+  perspective-origin: 50% 42%;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(20, 25, 55, 0.42), transparent 58%),
+    radial-gradient(ellipse at 82% 70%, rgba(25, 14, 48, 0.3), transparent 48%),
+    linear-gradient(145deg, #02030a 0%, #050610 42%, #06040b 72%, #010208 100%);
+}
+
+.space-depth {
+  position: absolute;
+  inset: -12%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.space-depth--far {
+  transform: translate3d(var(--parallax-x-far), var(--parallax-y-far), -220px)
+    rotateX(var(--camera-tilt-y)) rotateY(var(--camera-tilt-x)) scale(1.14);
+}
+
+.space-depth--mid {
+  transform: translate3d(var(--parallax-x-mid), var(--parallax-y-mid), -80px)
+    rotateX(var(--camera-tilt-y)) rotateY(var(--camera-tilt-x));
+}
+
+.space-depth--near {
+  transform: translate3d(var(--parallax-x-near), var(--parallax-y-near), 80px)
+    rotateX(var(--camera-tilt-y)) rotateY(var(--camera-tilt-x));
+}
+
+.cosmic-nebula {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(85px);
+  opacity: 0.4;
+  animation: nebulaFlow 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.cosmic-nebula--blue {
+  top: 8%;
+  left: -12%;
+  width: 68vw;
+  height: 54vh;
+  background: radial-gradient(ellipse, rgba(44, 92, 202, 0.4), rgba(26, 50, 128, 0.16) 42%, transparent 72%);
+}
+
+.cosmic-nebula--violet {
+  top: 1%;
+  right: -18%;
+  width: 70vw;
+  height: 66vh;
+  background: radial-gradient(ellipse, rgba(134, 62, 199, 0.3), rgba(75, 42, 142, 0.13) 43%, transparent 72%);
+  animation-delay: -11s;
+  animation-duration: 34s;
+}
+
+.cosmic-nebula--teal {
+  top: 38%;
+  left: 8%;
+  width: 76vw;
+  height: 52vh;
+  background: radial-gradient(ellipse, rgba(20, 150, 183, 0.21), rgba(15, 79, 135, 0.1) 42%, transparent 72%);
+  animation-delay: -7s;
+  animation-duration: 30s;
+}
+
+.cosmic-nebula--gold {
+  right: -10%;
+  bottom: -24%;
+  width: 76vw;
+  height: 58vh;
+  background: radial-gradient(ellipse, rgba(208, 135, 54, 0.17), rgba(117, 60, 83, 0.09) 42%, transparent 72%);
+  animation-delay: -16s;
+  animation-duration: 32s;
+}
+
+.space-orbit {
+  position: absolute;
+  top: 49%;
+  left: 52%;
+  width: min(94vw, 1420px);
+  height: min(48vw, 560px);
+  border: 1px solid rgba(143, 192, 255, 0.12);
+  border-radius: 50%;
+  box-shadow: 0 0 24px rgba(95, 161, 255, 0.08), inset 0 0 25px rgba(178, 115, 255, 0.05);
+  animation: orbitDrift 28s ease-in-out infinite;
+}
+
+.space-orbit--fine {
+  width: min(78vw, 1160px);
+  height: min(40vw, 470px);
+  border-color: rgba(207, 175, 255, 0.09);
+  animation-delay: -14s;
+  animation-duration: 36s;
+}
+
+.space-planet-motion {
+  position: absolute;
+  top: 17%;
+  right: 7%;
+  width: min(34vw, 430px);
+  aspect-ratio: 1;
+  opacity: 0.82;
+  animation: planetFloat 19s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+.space-planet {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-18deg);
+}
+
+.space-planet__body {
+  position: absolute;
+  z-index: 1;
+  inset: 13%;
+  overflow: hidden;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 28% 24%, rgba(255, 225, 182, 0.65), transparent 5%),
+    radial-gradient(ellipse at 35% 30%, rgba(130, 221, 255, 0.68), transparent 20%),
+    radial-gradient(ellipse at 28% 32%, #284d83 0%, #202957 33%, #13132d 66%, #070a1b 100%);
+  box-shadow: inset -28px -14px 54px rgba(2, 4, 18, 0.9), inset 8px 5px 28px rgba(146, 206, 255, 0.2),
+    0 0 55px rgba(64, 140, 255, 0.2), 0 0 120px rgba(83, 77, 211, 0.1);
+}
+
+.space-planet__body::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(168deg, transparent 0 19px, rgba(185, 207, 255, 0.12) 20px 22px, transparent 24px 39px);
+  content: '';
+  opacity: 0.6;
+  mix-blend-mode: screen;
+}
+
+.space-planet__ring {
+  position: absolute;
+  z-index: 2;
+  top: 31%;
+  left: -13%;
+  width: 126%;
+  height: 40%;
+  border: 2px solid rgba(174, 221, 255, 0.42);
+  border-right-color: rgba(199, 164, 255, 0.18);
+  border-bottom-color: rgba(184, 132, 255, 0.44);
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(111, 196, 255, 0.38), inset 0 0 9px rgba(159, 203, 255, 0.22);
+  transform: rotateX(67deg) rotateZ(-20deg);
+}
+
+.space-planet__atmosphere {
+  position: absolute;
+  inset: 7%;
+  border: 1px solid rgba(130, 209, 255, 0.4);
+  border-radius: 50%;
+  box-shadow: 0 0 40px rgba(95, 169, 255, 0.2), inset 0 0 32px rgba(111, 178, 255, 0.12);
+  transform: rotate(-18deg);
+}
+
+.space-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(2px);
+  opacity: 0.35;
+}
+
+.space-glow--left {
+  top: 48%;
+  left: -6%;
+  width: min(24vw, 280px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(72, 194, 230, 0.3), rgba(62, 109, 221, 0.12) 38%, transparent 72%);
+}
+
+.space-glow--bottom {
+  right: 16%;
+  bottom: -34%;
+  width: min(44vw, 640px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(156, 79, 205, 0.22), rgba(74, 51, 154, 0.08) 43%, transparent 70%);
+}
+
+.space-stars {
+  z-index: 2;
+}
+
+.space-vignette {
+  z-index: 3;
+  background:
+    radial-gradient(ellipse at 50% 42%, transparent 28%, rgba(3, 4, 13, 0.24) 76%, rgba(2, 3, 9, 0.72) 120%),
+    linear-gradient(180deg, rgba(3, 4, 12, 0.06), transparent 24%, transparent 72%, rgba(3, 4, 12, 0.34));
+}
+
+/* ---------- Card sheen ---------- */
+.card-sheen {
+  --pointer-x: 50%;
+  --pointer-y: 50%;
+  position: relative;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015) 42%, rgba(233, 185, 73, 0.05));
+  box-shadow: 0 0 34px -25px rgba(233, 185, 73, 0.7);
+  transition: box-shadow 300ms ease;
+}
+
+.card-sheen::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--pointer-x) var(--pointer-y), rgba(255, 226, 156, 0.2), transparent 48%);
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.card-sheen:hover {
+  box-shadow: 0 0 42px -18px rgba(233, 185, 73, 0.65), 0 18px 48px -28px rgba(247, 206, 104, 0.55);
+}
+
+.card-sheen:hover::after {
+  opacity: 1;
+}
+
+.card-content {
+  z-index: 1;
+}
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #0a0a0d;
+}
+::-webkit-scrollbar-thumb {
+  background: #232329;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #565d70;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-twinkle,
+  .animate-float-y,
+  .animate-glow-pulse,
+  .shimmer-sweep,
+  .rise-fade,
+  .cosmic-nebula,
+  .space-planet-motion,
+  .space-orbit {
+    animation: none;
+  }
+
+  .space-depth {
+    will-change: auto;
+  }
+}
